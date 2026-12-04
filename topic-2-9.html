@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Домашние задания · ЕГЭ по обществознанию</title>
+<style>
+:root{color-scheme:light;--ink:#172d32;--muted:#486166;--line:#cbdcdb;--green:#006457;--paper:#f0f7f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+header{background:#113a3b;color:white;padding:2.6rem 1rem}
+.wrap,main{max-width:49rem;margin:auto}
+header p{margin:0;color:#afe3d1;font-weight:650}
+h1{font-size:clamp(2rem,7vw,3.35rem);line-height:1.04;margin:.65rem 0 0;letter-spacing:-.04em}
+main{padding:1.4rem 1rem 3rem}
+section,fieldset{background:white;border:1px solid var(--line);border-radius:1rem;padding:1rem 1.2rem;margin:0 0 1rem;min-width:0}
+label{display:block;cursor:pointer}
+.topic-label{font-weight:700;margin-bottom:.3rem}
+select,button{font:inherit;border-radius:.55rem;padding:.65rem .85rem}
+select{max-width:100%;border:1px solid #6b8584;background:white;color:var(--ink)}
+h2{font-size:1.4rem;margin:0}
+.intro,footer{color:var(--muted)}
+.intro{margin:.35rem 0 .7rem}
+progress{width:100%;height:.65rem;accent-color:var(--green)}
+legend{font-weight:700;padding:0 .25rem;max-width:100%}
+.option{display:flex;align-items:baseline;gap:.55rem;padding:.3rem 0}
+input{accent-color:var(--green);margin:0;flex-shrink:0}
+button{border:1px solid var(--green);background:var(--green);color:white;cursor:pointer;font-weight:700}
+.secondary{background:white;color:var(--green)}
+.actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:1rem 0}
+:focus-visible{outline:3px solid #b45309;outline-offset:3px}
+.feedback{margin:.65rem 0 0;padding:.65rem;background:#edf7f3;border-radius:.5rem}
+.incorrect .feedback{background:#fff0e7}
+#result{border-left:5px solid var(--green)}
+a{color:var(--green)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><p>ЕГЭ · Обществознание</p><h1>Домашние задания</h1></div></header>
+<main>
+<p><a href="./">К списку тем</a></p>
+<section>
+<h2 id="topic-title"></h2>
+<p class="intro">Выберите все верные варианты в каждом задании. За полностью верный ответ начисляется 1 балл.</p>
+<label for="progress" id="progress-label"></label>
+<progress id="progress"></progress>
+</section>
+<form id="quiz">
+<div id="questions"></div>
+<div class="actions">
+<button type="submit">Проверить ответы</button>
+<button type="button" class="secondary" id="retry" hidden>Начать заново</button>
+</div>
+</form>
+<section id="result" tabindex="-1" hidden aria-labelledby="score">
+<h2 id="score"></h2><p class="intro">Правильные ответы и пояснения показаны под заданиями.</p>
+</section>
+<footer>Авторские тренировочные задания. <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Материалы ФИПИ к ЕГЭ</a></footer>
+<noscript>Включите JavaScript в браузере, чтобы пройти тест.</noscript>
+</main>
+<script>
+const topics = [{
+  title: '2.9 Предпринимательство',
+  questions: [
+    ['Какие признаки характерны для предпринимательской деятельности?', [
+      'Самостоятельное принятие хозяйственных решений.',
+      'Гарантированный государством доход.',
+      'Осуществление деятельности на свой риск.',
+      'Направленность на систематическое получение прибыли.',
+      'Выполнение трудовой функции по трудовому договору.'
+    ], [1,3,4], 'Предприниматель самостоятельно принимает решения, несёт риск и стремится систематически получать прибыль.'],
+    ['Как предпринимательство может влиять на экономику?', [
+      'Создавать рабочие места.',
+      'Исключать необходимость конкуренции.',
+      'Способствовать появлению новых товаров и услуг.',
+      'Гарантировать нулевую безработицу.',
+      'Внедрять новые способы производства.'
+    ], [1,3,5], 'Новые компании нанимают работников, выводят продукты на рынок и внедряют технологии.'],
+    ['Какое сочетание примеров и видов предпринимательства верно?', [
+      'Мебельная мастерская изготавливает столы — производственное предпринимательство.',
+      'Магазин закупает обувь оптом и продаёт в розницу — торговое предпринимательство.',
+      'Репетитор проводит платные занятия — торговля товарами.',
+      'Компания консультирует предпринимателей по продвижению продукции — оказание услуг.',
+      'Пекарня выпекает хлеб — финансовое предпринимательство.'
+    ], [1,2,4], 'Изготовление товаров относится к производству, перепродажа — к торговле, консультации — к услугам.'],
+    ['Два инженера открыли компанию по ремонту техники. Какие обстоятельства могли стать их мотивами?', [
+      'Желание самостоятельно определять стратегию работы.',
+      'Ожидание, что любой бизнес освобождён от налогов.',
+      'Стремление увеличить доход.',
+      'Желание воплотить собственную идею обслуживания клиентов.',
+      'Право на гарантированную прибыль в любом месяце.'
+    ], [1,3,4], 'Доход, самостоятельность и реализация собственной идеи могут мотивировать предпринимателей. Прибыль зависит от результатов работы.'],
+    ['Что соответствует этике предпринимательства?', [
+      'Предупредить покупателя об известном недостатке товара.',
+      'Опубликовать вымышленные отзывы от имени клиентов.',
+      'Выполнить согласованные с поставщиком обязательства.',
+      'Скрыть обязательную доплату до момента оплаты.',
+      'Исправить ошибку в счёте, даже если покупатель её не заметил.'
+    ], [1,3,5], 'Добросовестное ведение бизнеса предполагает честность в общении и выполнение взятых обязательств.'],
+    ['Какие примеры иллюстрируют поддержку малого и среднего предпринимательства?', [
+      'Центр поддержки бесплатно консультирует начинающих предпринимателей.',
+      'Контролирующий орган взимает штраф за нарушение.',
+      'Гарантийная организация предоставляет поручительство по кредиту при соблюдении условий программы.',
+      'Конкурент снижает цену на сопоставимый товар.',
+      'По итогам отбора предприниматель получает грант на развитие проекта.'
+    ], [1,3,5], 'Поддержка бывает консультационной и финансовой. Она может включать поручительство или грант на условиях программы.'],
+    ['Небольшая мастерская заметила рост спроса на ремонт велосипедов и быстро запустила услугу. Какие выводы обоснованы?', [
+      'Малый бизнес может быстро реагировать на изменения спроса.',
+      'Новый сервис обязательно принесёт прибыль.',
+      'Выход мастерской на рынок лишает клиентов возможности выбирать.',
+      'Мастерская приняла решение в условиях риска.',
+      'Появление услуги может усилить конкуренцию на местном рынке.'
+    ], [1,4,5], 'Гибкость помогает малым предприятиям осваивать новые направления. Итог зависит от спроса и затрат, а у клиентов появляется ещё один поставщик.'],
+    ['Два учредителя выбирают между ООО и акционерным обществом. Какие утверждения верны?', [
+      'Уставный капитал ООО разделён на доли.',
+      'Регистрация в качестве ИП создаёт юридическое лицо.',
+      'Уставный капитал акционерного общества разделён на акции.',
+      'ООО может выпустить акции вместо долей.',
+      'И ООО, и акционерное общество относятся к хозяйственным обществам.'
+    ], [1,3,5], 'В ООО капитал разделён на доли, в акционерном обществе — на акции. ИП ведёт деятельность без образования юридического лица. В кодификаторе ЕГЭ 2027 организационно-правовые формы проверяются в рамках позиции 5.8.']
+  ]
+}];
+
+const quiz = document.querySelector('#quiz');
+const questions = document.querySelector('#questions');
+const progress = document.querySelector('#progress');
+const progressLabel = document.querySelector('#progress-label');
+const result = document.querySelector('#result');
+const score = document.querySelector('#score');
+const retry = document.querySelector('#retry');
+const submit = quiz.querySelector('[type=submit]');
+
+function element(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+
+function updateProgress() {
+  const answered = questions.querySelectorAll('fieldset:has(input:checked)').length;
+  progress.value = answered;
+  progressLabel.textContent = 'Отвечено ' + answered + ' из ' + progress.max;
+}
+
+function render() {
+  const current = topics[0];
+  document.querySelector('#topic-title').textContent = current.title;
+  questions.replaceChildren();
+  current.questions.forEach(([prompt, choices], index) => {
+    const group = document.createElement('fieldset');
+    group.append(element('legend', (index + 1) + '. ' + prompt));
+    choices.forEach((choice, choiceIndex) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = String(choiceIndex + 1);
+      label.append(input, element('span', (choiceIndex + 1) + '. ' + choice));
+      group.append(label);
+    });
+    questions.append(group);
+  });
+  progress.max = current.questions.length;
+  result.hidden = true;
+  retry.hidden = true;
+  submit.hidden = false;
+  updateProgress();
+}
+
+function checkAnswer(selected, expected) {
+  return selected.length === expected.length && expected.every(number => selected.includes(number));
+}
+
+quiz.addEventListener('change', updateProgress);
+quiz.addEventListener('submit', event => {
+  event.preventDefault();
+  if (submit.hidden) return;
+  let points = 0;
+  const current = topics[0];
+  [...questions.children].forEach((group, index) => {
+    const [, , expected, explanation] = current.questions[index];
+    const selected = [...group.querySelectorAll('input:checked')].map(input => Number(input.value));
+    const correct = checkAnswer(selected, expected);
+    points += Number(correct);
+    group.disabled = true;
+    group.classList.toggle('incorrect', !correct);
+    const status = correct ? 'Верно.' : selected.length ? 'Неверно.' : 'Ответ пропущен.';
+    const feedback = element('p', status + ' Ваш ответ: ' + (selected.join(', ') || '—') + '. Верные варианты: ' + expected.join(', ') + '. ' + explanation);
+    feedback.className = 'feedback';
+    group.append(feedback);
+  });
+  score.textContent = 'Результат: ' + points + ' из ' + current.questions.length + ' (' + Math.round(100 * points / current.questions.length) + ' %)';
+  result.hidden = false;
+  retry.hidden = false;
+  submit.hidden = true;
+  result.focus();
+});
+retry.addEventListener('click', () => {
+  render();
+  questions.querySelector('input').focus();
+});
+render();
+</script>
+</body>
+</html>
